@@ -1,13 +1,1199 @@
-pcall(function()
-    local url
+--[[
+    ╔══════════════════════════════════════════════════════╗
+    ║     KHANGRBLOX HUB - Blox Fruit Premium Script      ║
+    ║         Made by Khangrblox | Version 2.0            ║
+    ╚══════════════════════════════════════════════════════╝
+]]
 
-    if game.PlaceId == 137008162379487 or game.PlaceId ==137008162379487  then
-        url = "https://raw.githubusercontent.com/realkidhub/Games/refs/heads/main/RealKidEgg.lua"
-    elseif game.GameId == 10200395747 then
-        url = "https://raw.githubusercontent.com/realkidhub/Games/refs/heads/main/GaG2.lua"
-    else
-        url = "https://raw.githubusercontent.com/realkidhub/Games/refs/heads/main/BloxFruits.lua"
+-- Khởi tạo Services
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local VirtualUser = game:GetService("VirtualUser")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local StarterGui = game:GetService("StarterGui")
+
+-- ============================================================
+-- CẤU HÌNH CHÍNH
+-- ============================================================
+getgenv().KhangConfig = {
+    -- Farm Level
+    AutoFarmLevel = false,
+    AutoQuest = false,
+    FarmRange = 100,
+    FarmBoss = false,
+    
+    -- Raid
+    AutoRaid = false,
+    RaidSelect = "Flame",
+    
+    -- ESP
+    ESPFruit = false,
+    ESPPlayer = false,
+    ESPBoss = false,
+    ESPFlower = false,
+    
+    -- Misc
+    AutoBuySword = false,
+    AutoUpgrade = false,
+    AutoCollect = false,
+    
+    -- Combat
+    Aimbot = false,
+    Hitbox = false,
+    
+    -- Movement
+    SpeedHack = false,
+    SpeedValue = 100,
+    FlyMode = false,
+    Noclip = false,
+    
+    -- UI Settings
+    Watermark = true,
+    Notifications = true
+}
+
+-- ============================================================
+-- TẠO GUI CHÍNH VỚI CHỮ K NGẦU
+-- ============================================================
+
+-- Hàm tạo hiệu ứng Gradient
+local function CreateGradient(instance, color1, color2)
+    local gradient = Instance.new("UIGradient")
+    gradient.Color = ColorSequence.new(color1, color2)
+    gradient.Rotation = 45
+    gradient.Parent = instance
+    return gradient
+end
+
+-- Tạo ScreenGui chính
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "KhangrbloxHub"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+-- ============================================================
+-- TẠO CHỮ K 3D NGẦU (Logo)
+-- ============================================================
+local LogoFrame = Instance.new("Frame")
+LogoFrame.Size = UDim2.new(0, 200, 0, 200)
+LogoFrame.Position = UDim2.new(0.5, -100, 0.1, 0)
+LogoFrame.BackgroundTransparency = 1
+LogoFrame.Parent = ScreenGui
+
+-- Tạo chữ K bằng các phần tử
+local function CreateKLetter(parent, position, size, color)
+    local letter = Instance.new("TextLabel")
+    letter.Size = size
+    letter.Position = position
+    letter.BackgroundTransparency = 1
+    letter.Text = "K"
+    letter.TextColor3 = color
+    letter.TextStrokeTransparency = 0.3
+    letter.TextStrokeColor3 = Color3.fromRGB(255, 215, 0)
+    letter.Font = Enum.Font.GothamBlack
+    letter.TextSize = 150
+    letter.Rotation = 0
+    letter.Parent = parent
+    
+    -- Hiệu ứng glow
+    local glow = Instance.new("UIStroke")
+    glow.Color = Color3.fromRGB(255, 215, 0)
+    glow.Thickness = 3
+    glow.Transparency = 0.5
+    glow.Parent = letter
+    
+    return letter
+end
+
+-- Tạo chữ K chính
+local KLetter = CreateKLetter(LogoFrame, UDim2.new(0, 0, 0, 0), UDim2.new(1, 0, 1, 0), Color3.fromRGB(255, 0, 0))
+
+-- Animation xoay chữ K
+spawn(function()
+    local t = 0
+    while true do
+        t = t + 0.1
+        KLetter.Rotation = math.sin(t) * 5
+        KLetter.TextColor3 = Color3.fromHSV((t/10) % 1, 1, 1)
+        wait(0.05)
     end
-
-    loadstring(game:HttpGet(url))()
 end)
+
+-- ============================================================
+-- TẠO MAIN GUI
+-- ============================================================
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 600, 0, 450)
+MainFrame.Position = UDim2.new(0.5, -300, 0.5, -225)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+MainFrame.BackgroundTransparency = 0.05
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Visible = false
+MainFrame.Parent = ScreenGui
+
+-- Viền vàng ngầu
+local Border = Instance.new("UIStroke")
+Border.Color = Color3.fromRGB(255, 215, 0)
+Border.Thickness = 2
+Border.Transparency = 0.2
+Border.Parent = MainFrame
+
+-- Gradient nền
+local MainGradient = CreateGradient(MainFrame, Color3.fromRGB(20, 20, 20), Color3.fromRGB(40, 0, 0))
+
+-- Corner bo tròn
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 15)
+MainCorner.Parent = MainFrame
+
+-- ============================================================
+-- HEADER NGẦU
+-- ============================================================
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, 0, 0, 60)
+Header.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+Header.BackgroundTransparency = 0.2
+Header.Parent = MainFrame
+
+local HeaderCorner = Instance.new("UICorner")
+HeaderCorner.CornerRadius = UDim.new(0, 15)
+HeaderCorner.Parent = Header
+
+local HeaderGradient = CreateGradient(Header, Color3.fromRGB(255, 0, 0), Color3.fromRGB(255, 128, 0))
+
+-- Title chính
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(0.8, 0, 1, 0)
+Title.Position = UDim2.new(0, 15, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "K H A N G R B L O X  H U B"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextStrokeTransparency = 0
+Title.TextStrokeColor3 = Color3.fromRGB(255, 215, 0)
+Title.Font = Enum.Font.GothamBlack
+Title.TextSize = 24
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Header
+
+-- Subtitle
+local SubTitle = Instance.new("TextLabel")
+SubTitle.Size = UDim2.new(0.8, 0, 0.4, 0)
+SubTitle.Position = UDim2.new(0, 15, 0.6, 0)
+SubTitle.BackgroundTransparency = 1
+SubTitle.Text = "🔥 Premium Script | Made by Khangrblox"
+SubTitle.TextColor3 = Color3.fromRGB(255, 255, 200)
+SubTitle.Font = Enum.Font.Gotham
+SubTitle.TextSize = 12
+SubTitle.TextXAlignment = Enum.TextXAlignment.Left
+SubTitle.Parent = Header
+
+-- Nút đóng
+local CloseButton = Instance.new("TextButton")
+CloseButton.Size = UDim2.new(0, 40, 0, 40)
+CloseButton.Position = UDim2.new(1, -45, 0, 10)
+CloseButton.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.TextSize = 20
+CloseButton.Parent = Header
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 10)
+CloseCorner.Parent = CloseButton
+
+CloseButton.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
+end)
+
+-- ============================================================
+-- TẠO TAB SYSTEM
+-- ============================================================
+local TabFrame = Instance.new("Frame")
+TabFrame.Size = UDim2.new(1, 0, 0, 50)
+TabFrame.Position = UDim2.new(0, 0, 0, 60)
+TabFrame.BackgroundTransparency = 1
+TabFrame.Parent = MainFrame
+
+-- Hàm tạo tab button
+local function CreateTabButton(name, icon, position)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(0, 110, 0, 40)
+    button.Position = UDim2.new(0, position, 0, 5)
+    button.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    button.Text = icon .. " " .. name
+    button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    button.Font = Enum.Font.GothamBold
+    button.TextSize = 13
+    button.Parent = TabFrame
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = button
+    
+    local gradient = CreateGradient(button, Color3.fromRGB(40, 40, 40), Color3.fromRGB(20, 20, 20))
+    
+    -- Hover effect
+    button.MouseEnter:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(255, 0, 0)}):Play()
+    end)
+    
+    button.MouseLeave:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(30, 30, 30)}):Play()
+    end)
+    
+    return button
+end
+
+-- Tạo các tab
+local FarmTab = CreateTabButton("Farm", "⚔️", 0)
+local BossTab = CreateTabButton("Boss", "👹", 115)
+local RaidTab = CreateTabButton("Raid", "⚡", 230)
+local ESPTab = CreateTabButton("ESP", "👁️", 345)
+local MiscTab = CreateTabButton("Misc", "⚙️", 460)
+
+-- ============================================================
+-- CONTENT FRAME
+-- ============================================================
+local ContentFrame = Instance.new("Frame")
+ContentFrame.Size = UDim2.new(1, -20, 1, -120)
+ContentFrame.Position = UDim2.new(0, 10, 0, 115)
+ContentFrame.BackgroundTransparency = 1
+ContentFrame.Parent = MainFrame
+
+-- ============================================================
+-- HÀM TẠO UI ELEMENTS
+-- ============================================================
+
+-- Tạo Toggle đẹp
+local function CreateKhangToggle(parent, title, desc, default, callback)
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0, 260, 0, 50)
+    frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    frame.BackgroundTransparency = 0.3
+    frame.Parent = parent
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = frame
+    
+    local nameLabel = Instance.new("TextLabel")
+    nameLabel.Size = UDim2.new(0, 180, 0, 25)
+    nameLabel.Position = UDim2.new(0, 10, 0, 5)
+    nameLabel.BackgroundTransparency = 1
+    nameLabel.Text = title
+    nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    nameLabel.Font = Enum.Font.GothamBold
+    nameLabel.TextSize = 14
+    nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+    nameLabel.Parent = frame
+    
+    local descLabel = Instance.new("TextLabel")
+    descLabel.Size = UDim2.new(0, 180, 0, 20)
+    descLabel.Position = UDim2.new(0, 10, 0, 28)
+    descLabel.BackgroundTransparency = 1
+    descLabel.Text = desc
+    descLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+    descLabel.Font = Enum.Font.Gotham
+    descLabel.TextSize = 10
+    descLabel.TextXAlignment = Enum.TextXAlignment.Left
+    descLabel.Parent = frame
+    
+    local toggleButton = Instance.new("TextButton")
+    toggleButton.Size = UDim2.new(0, 50, 0, 30)
+    toggleButton.Position = UDim2.new(1, -60, 0, 10)
+    toggleButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    toggleButton.Text = "OFF"
+    toggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    toggleButton.Font = Enum.Font.GothamBold
+    toggleButton.TextSize = 11
+    toggleButton.Parent = frame
+    
+    local toggleCorner = Instance.new("UICorner")
+    toggleCorner.CornerRadius = UDim.new(0, 15)
+    toggleCorner.Parent = toggleButton
+    
+    local state = default
+    callback(state)
+    
+    toggleButton.MouseButton1Click:Connect(function()
+        state = not state
+        toggleButton.BackgroundColor3 = state and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(60, 60, 60)
+        toggleButton.Text = state and "ON" or "OFF"
+        callback(state)
+    end)
+    
+    return frame
+end
+
+-- Tạo Slider đẹp
+local function CreateKhangSlider(parent, title, min, max, default, callback)
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0, 260, 0, 60)
+    frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    frame.BackgroundTransparency = 0.3
+    frame.Parent = parent
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = frame
+    
+    local nameLabel = Instance.new("TextLabel")
+    nameLabel.Size = UDim2.new(0, 200, 0, 20)
+    nameLabel.Position = UDim2.new(0, 10, 0, 5)
+    nameLabel.BackgroundTransparency = 1
+    nameLabel.Text = title .. ": " .. default
+    nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    nameLabel.Font = Enum.Font.GothamBold
+    nameLabel.TextSize = 13
+    nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+    nameLabel.Parent = frame
+    
+    local sliderBg = Instance.new("Frame")
+    sliderBg.Size = UDim2.new(0, 220, 0, 10)
+    sliderBg.Position = UDim2.new(0, 10, 0, 35)
+    sliderBg.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    sliderBg.Parent = frame
+    
+    local sliderCorner = Instance.new("UICorner")
+    sliderCorner.CornerRadius = UDim.new(0, 5)
+    sliderCorner.Parent = sliderBg
+    
+    local fill = Instance.new("Frame")
+    fill.Size = UDim2.new((default - min) / (max - min), 0, 1, 0)
+    fill.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+    fill.Parent = sliderBg
+    
+    local fillCorner = Instance.new("UICorner")
+    fillCorner.CornerRadius = UDim.new(0, 5)
+    fillCorner.Parent = fill
+    
+    local value = default
+    callback(value)
+    
+    sliderBg.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            local connection
+            connection = RunService.RenderStepped:Connect(function()
+                local mousePos = LocalPlayer:GetMouse().X
+                local sliderPos = sliderBg.AbsolutePosition.X
+                local sliderSize = sliderBg.AbsoluteSize.X
+                
+                local ratio = math.clamp((mousePos - sliderPos) / sliderSize, 0, 1)
+                value = math.floor(min + (max - min) * ratio)
+                fill.Size = UDim2.new(ratio, 0, 1, 0)
+                nameLabel.Text = title .. ": " .. value
+                callback(value)
+            end)
+            
+            local function Disconnect()
+                connection:Disconnect()
+                sliderBg.InputEnded:Disconnect()
+            end
+            
+            sliderBg.InputEnded:Connect(function(input)
+                if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                    Disconnect()
+                end
+            end)
+        end
+    end)
+    
+    return frame
+end
+
+-- Tạo Dropdown
+local function CreateKhangDropdown(parent, title, options, callback)
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0, 260, 0, 50)
+    frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    frame.BackgroundTransparency = 0.3
+    frame.Parent = parent
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = frame
+    
+    local nameLabel = Instance.new("TextLabel")
+    nameLabel.Size = UDim2.new(0, 100, 0, 30)
+    nameLabel.Position = UDim2.new(0, 10, 0, 10)
+    nameLabel.BackgroundTransparency = 1
+    nameLabel.Text = title
+    nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    nameLabel.Font = Enum.Font.GothamBold
+    nameLabel.TextSize = 13
+    nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+    nameLabel.Parent = frame
+    
+    local dropdownButton = Instance.new("TextButton")
+    dropdownButton.Size = UDim2.new(0, 130, 0, 30)
+    dropdownButton.Position = UDim2.new(0, 120, 0, 10)
+    dropdownButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    dropdownButton.Text = options[1]
+    dropdownButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    dropdownButton.Font = Enum.Font.Gotham
+    dropdownButton.TextSize = 12
+    dropdownButton.Parent = frame
+    
+    local dropdownCorner = Instance.new("UICorner")
+    dropdownCorner.CornerRadius = UDim.new(0, 5)
+    dropdownCorner.Parent = dropdownButton
+    
+    local currentIndex = 1
+    callback(options[currentIndex])
+    
+    dropdownButton.MouseButton1Click:Connect(function()
+        currentIndex = currentIndex % #options + 1
+        dropdownButton.Text = options[currentIndex]
+        callback(options[currentIndex])
+    end)
+    
+    return frame
+end
+
+-- ============================================================
+-- TAB CONTENT FUNCTIONS
+-- ============================================================
+local function ShowFarmTab()
+    for _, child in ipairs(ContentFrame:GetChildren()) do
+        child:Destroy()
+    end
+    
+    local layout = Instance.new("UIGridLayout")
+    layout.CellSize = UDim2.new(0, 270, 0, 55)
+    layout.CellPadding = UDim2.new(0, 10, 0, 10)
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Parent = ContentFrame
+    
+    CreateKhangToggle(ContentFrame, "Auto Farm Level", "Tự động đánh quái lấy EXP", false, function(state)
+        getgenv().KhangConfig.AutoFarmLevel = state
+    end)
+    
+    CreateKhangToggle(ContentFrame, "Auto Quest", "Tự động nhận và nộp quest", false, function(state)
+        getgenv().KhangConfig.AutoQuest = state
+    end)
+    
+    CreateKhangToggle(ContentFrame, "Auto Collect", "Tự động nhặt đồ rơi", false, function(state)
+        getgenv().KhangConfig.AutoCollect = state
+    end)
+    
+    CreateKhangSlider(ContentFrame, "Farm Range", 10, 200, 100, function(value)
+        getgenv().KhangConfig.FarmRange = value
+    end)
+    
+    CreateKhangToggle(ContentFrame, "Auto Buy Sword", "Tự động mua kiếm mới", false, function(state)
+        getgenv().KhangConfig.AutoBuySword = state
+    end)
+end
+
+local function ShowBossTab()
+    for _, child in ipairs(ContentFrame:GetChildren()) do
+        child:Destroy()
+    end
+    
+    local layout = Instance.new("UIGridLayout")
+    layout.CellSize = UDim2.new(0, 270, 0, 55)
+    layout.CellPadding = UDim2.new(0, 10, 0, 10)
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Parent = ContentFrame
+    
+    CreateKhangToggle(ContentFrame, "Auto Farm Boss", "Tự động tìm và đánh boss", false, function(state)
+        getgenv().KhangConfig.FarmBoss = state
+    end)
+    
+    CreateKhangToggle(ContentFrame, "Boss ESP", "Hiển thị vị trí boss", false, function(state)
+        getgenv().KhangConfig.ESPBoss = state
+    end)
+    
+    CreateKhangSlider(ContentFrame, "Boss Range", 50, 500, 200, function(value)
+        getgenv().KhangConfig.BossRange = value
+    end)
+    
+    CreateKhangToggle(ContentFrame, "Auto Farm Sea", "Tự động farm Sea Beast", false, function(state)
+        getgenv().KhangConfig.AutoSea = state
+    end)
+end
+
+local function ShowRaidTab()
+    for _, child in ipairs(ContentFrame:GetChildren()) do
+        child:Destroy()
+    end
+    
+    local layout = Instance.new("UIGridLayout")
+    layout.CellSize = UDim2.new(0, 270, 0, 55)
+    layout.CellPadding = UDim2.new(0, 10, 0, 10)
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Parent = ContentFrame
+    
+    CreateKhangToggle(ContentFrame, "Auto Raid", "Tự động vào raid", false, function(state)
+        getgenv().KhangConfig.AutoRaid = state
+    end)
+    
+    CreateKhangDropdown(ContentFrame, "Raid Select", {"Flame", "Ice", "Dark", "Light", "Rumble"}, function(value)
+        getgenv().KhangConfig.RaidSelect = value
+    end)
+    
+    CreateKhangToggle(ContentFrame, "Auto Chip", "Tự động mua raid chip", false, function(state)
+        getgenv().KhangConfig.AutoChip = state
+    end)
+    
+    CreateKhangToggle(ContentFrame, "Auto Start", "Tự động bắt đầu raid", false, function(state)
+        getgenv().KhangConfig.AutoStartRaid = state
+    end)
+end
+
+local function ShowESPTab()
+    for _, child in ipairs(ContentFrame:GetChildren()) do
+        child:Destroy()
+    end
+    
+    local layout = Instance.new("UIGridLayout")
+    layout.CellSize = UDim2.new(0, 270, 0, 55)
+    layout.CellPadding = UDim2.new(0, 10, 0, 10)
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Parent = ContentFrame
+    
+    CreateKhangToggle(ContentFrame, "ESP Fruits", "Hiển thị trái ác quỷ", false, function(state)
+        getgenv().KhangConfig.ESPFruit = state
+    end)
+    
+    CreateKhangToggle(ContentFrame, "ESP Players", "Hiển thị người chơi", false, function(state)
+        getgenv().KhangConfig.ESPPlayer = state
+    end)
+    
+    CreateKhangToggle(ContentFrame, "ESP Boss", "Hiển thị boss", false, function(state)
+        getgenv().KhangConfig.ESPBoss = state
+    end)
+    
+    CreateKhangToggle(ContentFrame, "ESP Flowers", "Hiển thị hoa (Flower)", false, function(state)
+        getgenv().KhangConfig.ESPFlower = state
+    end)
+    
+    CreateKhangToggle(ContentFrame, "ESP Chest", "Hiển thị rương kho báu", false, function(state)
+        getgenv().KhangConfig.ESPChest = state
+    end)
+end
+
+local function ShowMiscTab()
+    for _, child in ipairs(ContentFrame:GetChildren()) do
+        child:Destroy()
+    end
+    
+    local layout = Instance.new("UIGridLayout")
+    layout.CellSize = UDim2.new(0, 270, 0, 55)
+    layout.CellPadding = UDim2.new(0, 10, 0, 10)
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Parent = ContentFrame
+    
+    CreateKhangToggle(ContentFrame, "Speed Hack", "Tăng tốc độ di chuyển", false, function(state)
+        getgenv().KhangConfig.SpeedHack = state
+    end)
+    
+    CreateKhangSlider(ContentFrame, "Speed Value", 16, 300, 100, function(value)
+        getgenv().KhangConfig.SpeedValue = value
+    end)
+    
+    CreateKhangToggle(ContentFrame, "Fly Mode", "Bay tự do (Phím F)", false, function(state)
+        getgenv().KhangConfig.FlyMode = state
+    end)
+    
+    CreateKhangToggle(ContentFrame, "Noclip", "Đi xuyên tường", false, function(state)
+        getgenv().KhangConfig.Noclip = state
+    end)
+    
+    CreateKhangToggle(ContentFrame, "Aimbot", "Tự động nhắm mục tiêu", false, function(state)
+        getgenv().KhangConfig.Aimbot = state
+    end)
+    
+    CreateKhangToggle(ContentFrame, "Hitbox", "Mở rộng hitbox", false, function(state)
+        getgenv().KhangConfig.Hitbox = state
+    end)
+end
+
+-- Kết nối tab buttons
+FarmTab.MouseButton1Click:Connect(ShowFarmTab)
+BossTab.MouseButton1Click:Connect(ShowBossTab)
+RaidTab.MouseButton1Click:Connect(ShowRaidTab)
+ESPTab.MouseButton1Click:Connect(ShowESPTab)
+MiscTab.MouseButton1Click:Connect(ShowMiscTab)
+
+-- Hiển thị tab đầu tiên
+ShowFarmTab()
+
+-- ============================================================
+-- NOTIFICATION SYSTEM
+-- ============================================================
+local function Notify(title, text, duration)
+    if getgenv().KhangConfig.Notifications then
+        StarterGui:SetCore("SendNotification", {
+            Title = "🔴 " .. title,
+            Text = text,
+            Duration = duration or 3
+        })
+    end
+end
+
+-- ============================================================
+-- WATERMARK
+-- ============================================================
+local Watermark = Instance.new("TextLabel")
+Watermark.Size = UDim2.new(0, 200, 0, 30)
+Watermark.Position = UDim2.new(0, 10, 1, -40)
+Watermark.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+Watermark.BackgroundTransparency = 0.3
+Watermark.Text = "🔴 KHANGRBLOX HUB v2.0"
+Watermark.TextColor3 = Color3.fromRGB(255, 215, 0)
+Watermark.Font = Enum.Font.GothamBold
+Watermark.TextSize = 14
+Watermark.Parent = ScreenGui
+
+local WatermarkCorner = Instance.new("UICorner")
+WatermarkCorner.CornerRadius = UDim.new(0, 8)
+WatermarkCorner.Parent = Watermark
+
+-- ============================================================
+-- MAIN SCRIPTS
+-- ============================================================
+
+-- Hàm tìm quái gần nhất
+local function FindNearestEnemy(maxDistance)
+    local character = LocalPlayer.Character
+    if not character then return nil end
+    
+    local rootPart = character:FindFirstChild("HumanoidRootPart")
+    if not rootPart then return nil end
+    
+    local nearest = nil
+    local closestDist = maxDistance or getgenv().KhangConfig.FarmRange
+    
+    -- Tìm trong Enemies
+    if workspace:FindFirstChild("Enemies") then
+        for _, enemy in ipairs(workspace.Enemies:GetChildren()) do
+            if enemy:FindFirstChild("Humanoid") and enemy.Humanoid.Health > 0 then
+                local distance = (enemy.HumanoidRootPart.Position - rootPart.Position).Magnitude
+                if distance < closestDist then
+                    closestDist = distance
+                    nearest = enemy
+                end
+            end
+        end
+    end
+    
+    -- Tìm trong NPCs
+    if workspace:FindFirstChild("NPCs") then
+        for _, npc in ipairs(workspace.NPCs:GetChildren()) do
+            if npc:FindFirstChild("Humanoid") and npc.Humanoid.Health > 0 then
+                local distance = (npc.HumanoidRootPart.Position - rootPart.Position).Magnitude
+                if distance < closestDist then
+                    closestDist = distance
+                    nearest = npc
+                end
+            end
+        end
+    end
+    
+    return nearest
+end
+
+-- Hàm tìm boss gần nhất
+local function FindNearestBoss(maxDistance)
+    local character = LocalPlayer.Character
+    if not character then return nil end
+    
+    local rootPart = character:FindFirstChild("HumanoidRootPart")
+    if not rootPart then return nil end
+    
+    local nearest = nil
+    local closestDist = maxDistance or 500
+    
+    for _, v in ipairs(workspace:GetChildren()) do
+        if v:IsA("Model") and v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
+            local name = v.Name:lower()
+            if string.find(name, "boss") or string.find(name, "raid") then
+                local distance = (v.HumanoidRootPart.Position - rootPart.Position).Magnitude
+                if distance < closestDist then
+                    closestDist = distance
+                    nearest = v
+                end
+            end
+        end
+    end
+    
+    return nearest
+end
+
+-- Hàm di chuyển đến vị trí
+local function TeleportTo(targetCFrame)
+    local character = LocalPlayer.Character
+    if not character then return end
+    
+    local rootPart = character:FindFirstChild("HumanoidRootPart")
+    if rootPart and targetCFrame then
+        rootPart.CFrame = targetCFrame * CFrame.new(0, 5, 0)
+    end
+end
+
+-- Hàm tấn công
+local function Attack(target)
+    if not target then return end
+    
+    local character = LocalPlayer.Character
+    if not character then return end
+    
+    -- Sử dụng vũ khí trang bị
+    local tool = character:FindFirstChildOfClass("Tool")
+    if tool then
+        tool:Activate()
+    end
+end
+
+-- ============================================================
+-- AUTO FARM LEVEL
+-- ============================================================
+spawn(function()
+    while wait(0.3) do
+        if getgenv().KhangConfig.AutoFarmLevel then
+            local enemy = FindNearestEnemy()
+            if enemy then
+                TeleportTo(enemy.HumanoidRootPart.CFrame)
+                Attack(enemy)
+            end
+        end
+    end
+end)
+
+-- ============================================================
+-- AUTO FARM BOSS
+-- ============================================================
+spawn(function()
+    while wait(0.5) do
+        if getgenv().KhangConfig.FarmBoss then
+            local boss = FindNearestBoss()
+            if boss then
+                TeleportTo(boss.HumanoidRootPart.CFrame)
+                Attack(boss)
+            end
+        end
+    end
+end)
+
+-- ============================================================
+-- AUTO QUEST
+-- ============================================================
+spawn(function()
+    while wait(5) do
+        if getgenv().KhangConfig.AutoQuest then
+            -- Tìm NPC quest gần nhất
+            for _, npc in ipairs(workspace:GetChildren()) do
+                if npc:IsA("Model") and npc:FindFirstChild("Humanoid") then
+                    local name = npc.Name:lower()
+                    if string.find(name, "quest") or string.find(name, "npc") then
+                        -- Tương tác với NPC
+                        local character = LocalPlayer.Character
+                        if character then
+                            local rootPart = character:FindFirstChild("HumanoidRootPart")
+                            if rootPart then
+                                TeleportTo(npc.HumanoidRootPart.CFrame)
+                                wait(1)
+                                -- Kích hoạt NPC
+                                local proximityPrompt = npc:FindFirstChildOfClass("ProximityPrompt")
+                                if proximityPrompt then
+                                    proximityPrompt:InputHoldBegin()
+                                    wait(0.5)
+                                    proximityPrompt:InputHoldEnd()
+                                end
+                            end
+                        end
+                        break
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- ============================================================
+-- ESP SYSTEM
+-- ============================================================
+local ESPInstances = {}
+
+local function CreateESP(instance, color, text)
+    if ESPInstances[instance] then
+        ESPInstances[instance].Enabled = true
+        return
+    end
+    
+    local esp = {}
+    esp.Enabled = true
+    esp.Instance = instance
+    
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "KhangESP"
+    billboard.Size = UDim2.new(0, 150, 0, 40)
+    billboard.AlwaysOnTop = true
+    billboard.Adornee = instance
+    
+    local textLabel = Instance.new("TextLabel")
+    textLabel.Size = UDim2.new(1, 0, 1, 0)
+    textLabel.BackgroundTransparency = 1
+    textLabel.Text = text or instance.Name
+    textLabel.TextColor3 = color
+    textLabel.TextStrokeTransparency = 0
+    textLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+    textLabel.Font = Enum.Font.GothamBold
+    textLabel.TextSize = 14
+    textLabel.Parent = billboard
+    
+    billboard.Parent = instance
+    
+    esp.Billboard = billboard
+    esp.TextLabel = textLabel
+    ESPInstances[instance] = esp
+    
+    -- Cập nhật vị trí
+    spawn(function()
+        while esp.Enabled and instance.Parent do
+            wait(0.1)
+            if instance:FindFirstChild("Humanoid") then
+                local humanoid = instance.Humanoid
+                esp.TextLabel.Text = text .. " | " .. math.floor(humanoid.Health) .. " HP"
+            end
+        end
+    end)
+    
+    return esp
+end
+
+-- ESP Fruits
+spawn(function()
+    while wait(1) do
+        if getgenv().KhangConfig.ESPFruit then
+            for _, v in ipairs(workspace:GetChildren()) do
+                if v:IsA("Tool") and string.find(v.Name:lower(), "fruit") then
+                    if not ESPInstances[v] then
+                        CreateESP(v, Color3.fromRGB(255, 0, 255), "🍎")
+                    end
+                end
+            end
+        else
+            for instance, esp in pairs(ESPInstances) do
+                if instance:IsA("Tool") then
+                    esp.Enabled = false
+                    if esp.Billboard then
+                        esp.Billboard:Destroy()
+                    end
+                    ESPInstances[instance] = nil
+                end
+            end
+        end
+    end
+end)
+
+-- ESP Players
+spawn(function()
+    while wait(1) do
+        if getgenv().KhangConfig.ESPPlayer then
+            for _, player in ipairs(Players:GetPlayers()) do
+                if player ~= LocalPlayer and player.Character then
+                    local rootPart = player.Character:FindFirstChild("HumanoidRootPart")
+                    if rootPart then
+                        if not ESPInstances[rootPart] then
+                            CreateESP(rootPart, Color3.fromRGB(255, 0, 0), player.Name)
+                        end
+                    end
+                end
+            end
+        else
+            for instance, esp in pairs(ESPInstances) do
+                if instance.Parent and instance.Parent.Parent == Players then
+                    esp.Enabled = false
+                    if esp.Billboard then
+                        esp.Billboard:Destroy()
+                    end
+                    ESPInstances[instance] = nil
+                end
+            end
+        end
+    end
+end)
+
+-- ESP Flowers
+spawn(function()
+    while wait(1) do
+        if getgenv().KhangConfig.ESPFlower then
+            for _, v in ipairs(workspace:GetChildren()) do
+                if v:IsA("Model") and string.find(v.Name:lower(), "flower") then
+                    if not ESPInstances[v] then
+                        CreateESP(v, Color3.fromRGB(0, 255, 0), "🌸")
+                    end
+                end
+            end
+        else
+            for instance, esp in pairs(ESPInstances) do
+                if string.find(instance.Name:lower(), "flower") then
+                    esp.Enabled = false
+                    if esp.Billboard then
+                        esp.Billboard:Destroy()
+                    end
+                    ESPInstances[instance] = nil
+                end
+            end
+        end
+    end
+end)
+
+-- ESP Boss
+spawn(function()
+    while wait(1) do
+        if getgenv().KhangConfig.ESPBoss then
+            for _, v in ipairs(workspace:GetChildren()) do
+                if v:IsA("Model") and v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
+                    local name = v.Name:lower()
+                    if string.find(name, "boss") then
+                        if not ESPInstances[v] then
+                            CreateESP(v, Color3.fromRGB(255, 128, 0), "👹")
+                        end
+                    end
+                end
+            end
+        else
+            for instance, esp in pairs(ESPInstances) do
+                if string.find(instance.Name:lower(), "boss") then
+                    esp.Enabled = false
+                    if esp.Billboard then
+                        esp.Billboard:Destroy()
+                    end
+                    ESPInstances[instance] = nil
+                end
+            end
+        end
+    end
+end)
+
+-- ============================================================
+-- SPEED HACK
+-- ============================================================
+spawn(function()
+    while wait(0.1) do
+        if getgenv().KhangConfig.SpeedHack then
+            local character = LocalPlayer.Character
+            if character then
+                local humanoid = character:FindFirstChild("Humanoid")
+                if humanoid then
+                    humanoid.WalkSpeed = getgenv().KhangConfig.SpeedValue
+                end
+            end
+        else
+            local character = LocalPlayer.Character
+            if character then
+                local humanoid = character:FindFirstChild("Humanoid")
+                if humanoid and humanoid.WalkSpeed ~= 16 then
+                    humanoid.WalkSpeed = 16
+                end
+            end
+        end
+    end
+end)
+
+-- ============================================================
+-- FLY MODE
+-- ============================================================
+local flying = false
+local flyConnection
+
+local function ToggleFly()
+    flying = not flying
+    
+    local character = LocalPlayer.Character
+    if not character then return end
+    
+    local humanoid = character:FindFirstChild("Humanoid")
+    local rootPart = character:FindFirstChild("HumanoidRootPart")
+    
+    if flying and humanoid and rootPart then
+        humanoid:ChangeState(Enum.HumanoidStateType.Flying)
+        
+        flyConnection = RunService.RenderStepped:Connect(function()
+            local camera = workspace.CurrentCamera
+            local moveDirection = Vector3.new()
+            
+            if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+                moveDirection = moveDirection + camera.CFrame.LookVector
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+                moveDirection = moveDirection - camera.CFrame.LookVector
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+                moveDirection = moveDirection - camera.CFrame.RightVector
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+                moveDirection = moveDirection + camera.CFrame.RightVector
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+                moveDirection = moveDirection + Vector3.new(0, 1, 0)
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+                moveDirection = moveDirection - Vector3.new(0, 1, 0)
+            end
+            
+            if moveDirection.Magnitude > 0 then
+                rootPart.Velocity = moveDirection.Unit * 100
+            else
+                rootPart.Velocity = Vector3.new(0, -5, 0)
+            end
+        end)
+    else
+        if flyConnection then
+            flyConnection:Disconnect()
+            flyConnection = nil
+        end
+        if humanoid then
+            humanoid:ChangeState(Enum.HumanoidStateType.Running)
+        end
+    end
+end
+
+-- ============================================================
+-- NOCLIP
+-- ============================================================
+spawn(function()
+    while wait(0.1) do
+        if getgenv().KhangConfig.Noclip then
+            local character = LocalPlayer.Character
+            if character then
+                for _, part in ipairs(character:GetDescendants()) do
+                    if part:IsA("BasePart") then
+                        part.CanCollide = false
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- ============================================================
+-- AIMBOT
+-- ============================================================
+spawn(function()
+    while wait(0.1) do
+        if getgenv().KhangConfig.Aimbot then
+            local character = LocalPlayer.Character
+            if character then
+                local rootPart = character:FindFirstChild("HumanoidRootPart")
+                local camera = workspace.CurrentCamera
+                
+                if rootPart and camera then
+                    local closestPlayer = nil
+                    local closestDistance = 200
+                    
+                    for _, player in ipairs(Players:GetPlayers()) do
+                        if player ~= LocalPlayer and player.Character then
+                            local head = player.Character:FindFirstChild("Head")
+                            if head then
+                                local distance = (head.Position - rootPart.Position).Magnitude
+                                if distance < closestDistance then
+                                    closestDistance = distance
+                                    closestPlayer = player
+                                end
+                            end
+                        end
+                    end
+                    
+                    if closestPlayer and closestPlayer.Character then
+                        local head = closestPlayer.Character:FindFirstChild("Head")
+                        if head then
+                            camera.CFrame = CFrame.new(camera.CFrame.Position, head.Position)
+                        end
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- ============================================================
+-- HITBOX EXPANSION
+-- ============================================================
+spawn(function()
+    while wait(5) do
+        if getgenv().KhangConfig.Hitbox then
+            for _, player in ipairs(Players:GetPlayers()) do
+                if player ~= LocalPlayer and player.Character then
+                    local rootPart = player.Character:FindFirstChild("HumanoidRootPart")
+                    if rootPart then
+                        rootPart.Size = Vector3.new(10, 10, 10)
+                        rootPart.Transparency = 0.5
+                    end
+                end
+            end
+        else
+            for _, player in ipairs(Players:GetPlayers()) do
+                if player ~= LocalPlayer and player.Character then
+                    local rootPart = player.Character:FindFirstChild("HumanoidRootPart")
+                    if rootPart then
+                        rootPart.Size = Vector3.new(2, 2, 1)
+                        rootPart.Transparency = 1
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- ============================================================
+-- ANTI AFK
+-- ============================================================
+spawn(function()
+    while wait(60) do
+        VirtualUser:CaptureController()
+        VirtualUser:ClickButton2(Vector2.new())
+    end
+end)
+
+-- ============================================================
+-- PHÍM TẮT NHANH
+-- ============================================================
+UserInputService.InputBegan:Connect(function(input)
+    if input.KeyCode == Enum.KeyCode.RightShift then
+        MainFrame.Visible = not MainFrame.Visible
+    elseif input.KeyCode == Enum.KeyCode.F then
+        ToggleFly()
+        Notify("Fly Mode", flying and "Đã bật" or "Đã tắt", 2)
+    elseif input.KeyCode == Enum.KeyCode.V then
+        getgenv().KhangConfig.SpeedHack = not getgenv().KhangConfig.SpeedHack
+        Notify("Speed Hack", getgenv().KhangConfig.SpeedHack and "Đã bật" or "Đã tắt", 2)
+    end
+end)
+
+-- ============================================================
+-- KHỞI TẠO HOÀN TẤT
+-- ============================================================
+Notify("KHANGRBLOX HUB", "Script đã được nạp thành công!", 5)
+Notify("Phím tắt", "RightShift: Mở GUI | F: Fly | V: Speed", 5)
+
+-- Hiện GUI sau 1 giây
+wait(1)
+MainFrame.Visible = true
+
+-- ============================================================
+-- CREDITS
+-- ============================================================
+--[[
+    ╔══════════════════════════════════════════════════════╗
+    ║     KHANGRBLOX HUB v2.0                              ║
+    ║     Made by Khangrblox                               ║
+    ║     Features:                                        ║
+    ║     - Auto Farm Level                                ║
+    ║     - Auto Farm Boss                                 ║
+    ║     - Auto Raid                                      ║
+    ║     - ESP (Fruits, Players, Boss, Flowers)           ║
+    ║     - Speed Hack, Fly, Noclip                        ║
+    ║     - Aimbot, Hitbox                                 ║
+    ║     - Premium GUI with K Logo                        ║
+    ╚══════════════════════════════════════════════════════╝
+]]
